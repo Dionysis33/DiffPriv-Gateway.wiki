@@ -1,8 +1,6 @@
-# GDPR Analysis & Privacy by Design
-
 ## Εισαγωγή
 
-Το **DiffPriv-Gateway** έχει σχεδιαστεί ως privacy-preserving middleware για data analytics σε περιβάλλον μικρομεσαίων επιχειρήσεων (SMEs). Στόχος του είναι να επιτρέπει την παραγωγή χρήσιμων στατιστικών αποτελεσμάτων χωρίς την άμεση έκθεση raw προσωπικών δεδομένων.
+Το **DiffPriv-Gateway** έχει σχεδιαστεί ως privacy-preserving middleware για data analytics σε περιβάλλον μικρομεσαίων επιχειρήσεων (**SMEs**). Στόχος του είναι να επιτρέπει την παραγωγή χρήσιμων στατιστικών αποτελεσμάτων χωρίς την άμεση έκθεση raw προσωπικών δεδομένων.
 
 Σε επιχειρησιακά περιβάλλοντα όπου τα datasets μπορεί να περιλαμβάνουν πληροφορίες για εργαζομένους, μισθούς, δάνεια, πελάτες ή άλλα ευαίσθητα χαρακτηριστικά, η συμμόρφωση με τον **GDPR** δεν αποτελεί μόνο νομική υποχρέωση αλλά και βασική απαίτηση ασφαλούς system design. Για τον λόγο αυτό, το DiffPriv-Gateway ενσωματώνει μηχανισμούς **Differential Privacy** στο analytics pipeline, επιτρέποντας controlled data analysis με measurable privacy protection.
 
@@ -129,3 +127,55 @@
 Συνδυάζοντας **Laplace** και **Gaussian mechanisms**, ελέγχοντας το **privacy budget** και περιορίζοντας την άμεση έκθεση προσωπικών δεδομένων, η αρχιτεκτονική υποστηρίζει ουσιαστικά την αρχή του **Data Protection by Design and by Default** του Άρθρου 25 GDPR.
 
 Με αυτόν τον τρόπο, το project αποτελεί ένα ισχυρό παράδειγμα privacy-aware analytics για SMEs, όπου utility, security και compliance πρέπει να συνυπάρχουν.
+
+---
+
+## 10. Quality Assurance & Accountability
+
+Για να υποστηριχθεί στην πράξη η αρχή του **Privacy by Design** και του **Accountability** βάσει GDPR, το DiffPriv-Gateway συνοδεύεται πλέον από automated unit tests που επαληθεύουν τη σωστή λειτουργία του privacy engine.
+
+Η προστασία δεδομένων δεν αντιμετωπίζεται μόνο ως θεωρητική απαίτηση ή ως policy statement, αλλά και ως measurable technical behavior που μπορεί να ελεγχθεί, να επαναληφθεί και να τεκμηριωθεί μέσω repeatable testing διαδικασιών.
+
+### Unit Test Coverage
+
+Η test suite που υλοποιήθηκε στο αρχείο `tests/test_privacy_engine.py` καλύπτει τα ακόλουθα scenarios:
+
+- **Validation of Bounds (Clipping Test)**  
+  Επιβεβαιώνει ότι τα protected values παραμένουν εντός των επιτρεπτών ορίων μετά την εφαρμογή noise και clipping.
+
+- **Data Integrity Check**  
+  Ελέγχει ότι το returned DataFrame διατηρεί τον ίδιο αριθμό γραμμών και τη βασική δομή των αρχικών δεδομένων, ενώ προστίθεται η νέα `DP_` στήλη.
+
+- **Utility Score Threshold**  
+  Επιβεβαιώνει ότι η διαφορά μέσης τιμής μεταξύ original και protected δεδομένων παραμένει κάτω από αποδεκτό threshold, ώστε να διατηρείται το data utility.
+
+- **Epsilon Impact Test**  
+  Επαληθεύει ότι μικρότερο `epsilon` προκαλεί μεγαλύτερο noise, ενώ μεγαλύτερο `epsilon` οδηγεί σε μικρότερη διακύμανση, όπως προβλέπει το θεωρητικό μοντέλο της Differential Privacy.
+
+- **Robustness Test**  
+  Ελέγχει ότι invalid configurations, όπως λάθος ονόματα στηλών ή μη αποδεκτές τιμές παραμέτρων, οδηγούν σε predictable exception handling.
+
+### Verification Results
+
+Η επιτυχής εκτέλεση των tests επιβεβαιώνει ότι ο privacy engine λειτουργεί με τρόπο:
+
+- **repeatable**
+- **testable**
+- **controlled**
+- **aligned with quality assurance requirements**
+
+Παράλληλα, ενισχύεται η τεχνική απόδειξη ότι το pipeline δεν είναι μόνο privacy-aware σε επίπεδο design, αλλά και empirically verified σε επίπεδο implementation.
+
+### Pytest Execution Log
+
+```text
+python -m pytest -v
+
+tests/test_basic.py::test_logic PASSED
+tests/test_privacy_engine.py::test_laplace_clipping_bounds PASSED
+tests/test_privacy_engine.py::test_data_integrity_structure_and_dp_column PASSED
+tests/test_privacy_engine.py::test_utility_score_threshold PASSED
+tests/test_privacy_engine.py::test_epsilon_impact_on_noise_variance PASSED
+tests/test_privacy_engine.py::test_robustness_invalid_configuration_raises_expected_exceptions PASSED
+
+6 passed in 0.31s

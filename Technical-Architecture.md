@@ -1,33 +1,33 @@
-# Technical Architecture & System Overview (Τεχνική Αρχιτεκτονική)
+#  Technical Architecture & System Overview
 
-## 1. System Overview (Επισκόπηση Συστήματος)
-Το **DiffPriv-Gateway** λειτουργεί ως **Middleware** (ενδιάμεσο λογισμικό) ανάμεσα στα **Raw SME Datasets** (πρωτογενή δεδομένα) και στα **Analytics Tools**. Διασφαλίζει ότι οι επιχειρήσεις μπορούν να εξάγουν στατιστική πληροφορία χωρίς να παραβιάζουν το **GDPR**, χρησιμοποιώντας τεχνικές **Differential Privacy**.
-
+Το **DiffPriv-Gateway** λειτουργεί ως ένα ασφαλές Middleware (ενδιάμεσο λογισμικό) που παρεμβάλλεται μεταξύ των ευαίσθητων δεδομένων των SMEs και των εργαλείων ανάλυσης. Διασφαλίζει τη συμμόρφωση με τον GDPR μέσω της εφαρμογής μαθηματικά αποδείξιμης Διαφορικής Ιδιωτικότητας (Differential Privacy).
 
 ---
 
-## 2. Core Components (Κύρια Συστατικά)
+## 1. Modular System Architecture
+Μετά την ολοκλήρωση της Φάσης 2 (#10), το σύστημα έχει μετατραπεί σε modular αρχιτεκτονική, διαχωρίζοντας τη λογική (logic) από την εκτέλεση (orchestration).
 
-### A. Data Loader (Μηχανισμός Φόρτωσης)
-* **Function**: Διαχειρίζεται το **CSV parsing** και το **validation** των δεδομένων.
-* **Validation**: Ελέγχει αν τα δεδομένα είναι στη σωστή μορφή πριν εφαρμοστεί ο θόρυβος.
+### A. Privacy Engine (`src/privacy_engine.py`)
+Η "καρδιά" του συστήματος. Περιλαμβάνει:
+* **Laplacian Mechanism:** Προσθήκη θορύβου βάσει Sensitivity ($\Delta f$) και Privacy Budget ($\epsilon$).
+* **Constraint Layer:** Υλοποίηση **Clipping** και **Rounding** για τη διασφάλιση του Data Utility.
 
-### B. Privacy Engine (Μηχανή Ιδιωτικότητας)
-Η καρδιά του συστήματος όπου εφαρμόζονται οι μαθηματικοί μηχανισμοί:
-* **Laplacian Mechanism**: Προσθήκη θορύβου για αριθμητικά ερωτήματα (π.χ. μέσος όρος μισθών).
-* **Gaussian Mechanism**: Χρήση για πιο σύνθετα στατιστικά μοντέλα με διαφορετικό **Privacy/Utility trade-off**.
-
-### C. Output Module (Μονάδα Εξαγωγής)
-* **Function**: Παραγωγή **Differentially Private Reports**.
-* **Outcome**: Τα αποτελέσματα είναι πλέον "θωρακισμένα" ενάντια σε **Re-identification attacks** (επιθέσεις ταυτοποίησης).
+### B. Entry Point (`main.py`)
+Ο ενορχηστρωτής του Pipeline που αναλαμβάνει τη φόρτωση των δεδομένων, την κλήση της μηχανής και την παραγωγή του προστατευμένου output.
 
 ---
 
-## 3. Privacy Budget - $\epsilon$ (Προϋπολογισμός Ιδιωτικότητας)
-Η παράμετρος **Epsilon ($\epsilon$)** είναι το "νόμισμα" της ιδιωτικότητας μας:
-* **Strict Budget Tracking**: Το σύστημα παρακολουθεί την κατανάλωση του $\epsilon$ σε κάθε ερώτημα (**Query**).
-* **Privacy Loss Prevention**: Αν το όριο εξαντληθεί, το Gateway μπλοκάρει περαιτέρω ερωτήματα για να αποτρέψει τη διαρροή πληροφοριών (**Data Leakage**).
+## 2. Project Structure (Φάκελοι & Αρχεία)
+Η οργάνωση του repository ακολουθεί τα πρότυπα παραγωγής (Production-Ready):
 
----
-*Document Class: Technical Specification*
-*Status: Initial Draft (Waiting for Datasets)*
+```text
+DiffPriv-Gateway/
+├── src/
+│   ├── __init__.py          # Recognition ως Python Package
+│   └── privacy_engine.py    # Core Differential Privacy Logic
+├── tests/
+│   └── test_privacy_engine.py # Automated Unit Tests (QA)
+├── data/
+│   └── fire.csv             # SME Sample Dataset
+├── main.py                  # Κεντρικό σημείο εκτέλεσης
+└── requirements.txt         # Dependencies (pandas, numpy, diffprivlib)

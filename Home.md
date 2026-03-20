@@ -1,5 +1,3 @@
-# Home
-
 ## Πίνακας Περιεχομένων
 
 - [[Research & Bibliography]]
